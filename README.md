@@ -1,67 +1,54 @@
-# Cafe Masir public menu
+# Café Masir · GitHub Pages production build
 
-GitHub Pages serves the existing React menu. The browser displays the published
-catalog and product photographs from Supabase through public read permissions.
-CafePOS is the sole writer and synchronizes new photos before committing a
-complete menu in one database write. Sales, table bills and receipts remain in
-the local POS database.
+The Persian website reads its public catalog from the same GitHub Pages origin.
+It includes the original design, navigation, and public café information. The
+source has no cloud database dependency, checkout, or contact submission form.
+It ships with an empty catalog. CafePOS supplies all active products.
 
-## One-time setup
+## Build and inspect locally
 
-### Supabase
+Extract the production development ZIP, open PowerShell in that folder, and use
+Node.js 22 or later.
 
-1. In the café owner's Supabase project, run
-   `supabase/migrations/202611250001_cafe_menu.sql` once in SQL Editor. This
-   creates the public catalog and photo bucket, plus an allowlist for the POS
-   publisher. Keep the Data API enabled with `public` exposed. Keep
-   `cafe_menu_private` out of the exposed schemas.
-2. In **Authentication → Users**, create a dedicated email/password user,
-   confirm it in the dashboard, and give it a strong unique password. Copy
-   that user's UUID. Since this site does not need customer accounts, disable
-   public sign-ups if this is a dedicated project.
-3. Allowlist exactly that user in SQL Editor, replacing the placeholder.
+```powershell
+npm ci
+npm run build
+npm run preview
+```
 
-   ```sql
-   insert into cafe_menu_private.publishers (user_id)
-   values ('REPLACE_WITH_THE_PUBLISHER_USER_UUID');
+The built site assumes the root URL `https://cafemasir.github.io/`. Local
+preview displays the original site with an empty menu until a catalog is
+provided. The folder `dist` includes `.nojekyll` and `catalog/menu.json`.
+
+## First deployment after GitHub Support confirms use
+
+These are future activation steps. Use only the final repository
+`cafemasir/cafemasir.github.io`. Keep the preview repository independent.
+
+1. Check that the final repository has no existing `production-pages` branch.
+   Run these commands once from the extracted website source folder after
+   building. A normal push safely fails if a conflicting branch already exists.
+
+   ```powershell
+   git -C dist init -b production-pages
+   git -C dist add .
+   git -C dist commit -m "Prepare Cafe Masir public menu"
+   git -C dist push https://github.com/cafemasir/cafemasir.github.io.git production-pages
    ```
 
-4. Copy the project URL and the **publishable** API key
-   (`sb_publishable_…`). No service-role or secret key is needed. The
-   allowlist controls writes even for authenticated users. The bucket serves known
-   public photo URLs and the policy allows the publisher to upload only immutable
-   JPEG filenames in that bucket. Keep prior photos if existing pages may still
-   need their URLs.
+2. Sign in as the repository owner. In **Settings → Pages**, choose **Deploy
+   from a branch**, then **production-pages** and **/(root)**. Save. Wait for
+   the site to deploy and open the root URL from a phone. An empty menu is
+   expected at this stage.
+3. Follow the production CafePOS README to configure the repository-scoped
+   GitHub token and explicitly turn on publishing. Confirm the populated
+   menu on desktop and mobile before printing the QR.
+4. For future design releases, check out the current `production-pages` branch
+   in a separate build checkout. Overlay the rebuilt site files while preserving
+   that branch's entire live `catalog/` directory. Commit and push normally.
+   Never replace the live catalog with the source build's empty seed.
 
-### GitHub Pages
-
-1. Put the website source at the root of the intended GitHub repository
-   on `digital-menu-v1.1`. This project uses a branch-specific workflow and
-   does not require merging into `main`.
-2. In **Settings → Pages**, choose **GitHub Actions** as the source. In the
-   repository's **Settings → Secrets and variables → Actions → Variables**,
-   set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` to the public values.
-3. Check the `github-pages` deployment environment under **Settings →
-   Environments**. If it is restricted to the default or protected branch,
-   allow the selected branch `digital-menu-v1.1`.
-4. Push the branch after configuration. The workflow builds and deploys after
-   a push to that branch. If the workflow also appears under **Run workflow**,
-   select that same branch. If GitHub does not offer manual dispatch because
-   the workflow is absent from the default branch, use the branch push trigger.
-5. Copy the precise HTTPS deployment URL, including its repository path if
-   applicable. Configure that URL and the Supabase settings in CafePOS, as
-   described in the POS README. Enter the publisher password through the POS.
-6. After the first successful publication, check the site on a phone. Change
-   an item in CafePOS, then reload the site. Check that the last published menu
-   remains available after closing CafePOS. Export and scan the QR from
-   **منوی آنلاین → ذخیره کد QR** before printing. Menu updates use the same QR
-   as long as the public URL stays the same.
-
-### Local builds
-
-`npm ci` followed by `npm run dev` or `npm run build` uses the supplied sample
-menu. To build for a deployed repository path, set `PAGES_BASE_PATH` to a value
-such as `/cafe-masir` and set `VITE_SUPABASE_URL` and
-`VITE_SUPABASE_PUBLISHABLE_KEY` before running `npm run build:pages`. GitHub
-Actions supplies these automatically. The live bundle reads Supabase, refreshes
-while the page is visible, and starts with an empty menu until CafePOS publishes.
+To roll back a design deployment, revert its design commit on the publishing
+branch while preserving the current catalog. To stop public access, use the
+repository's GitHub Pages settings. The CafePOS opt-in file controls catalog
+updates independently.

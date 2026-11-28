@@ -1,18 +1,7 @@
 /** تایپ‌های مشترک کل پروژه */
 
-export type CategoryId =
-  | 'hot-coffee'
-  | 'cold-coffee'
-  | 'hot-drinks'
-  | 'cold-drinks'
-  | 'tea'
-  | 'dessert'
-  /* | 'breakfast' */
-  | 'food'
-  | 'fries';
-
 export interface Category {
-  id: CategoryId;
+  id: string;
   title: string;
   /** توضیح کوتاه زیر عنوان دسته */
   subtitle: string;
@@ -26,7 +15,7 @@ export interface MenuItem {
   description: string;
   /** قیمت به تومان */
   price: number;
-  categoryId: CategoryId;
+  categoryId: string;
   image: string;
   /** ایموجی جایگزین در صورت لود نشدن تصویر */
   emoji: string;

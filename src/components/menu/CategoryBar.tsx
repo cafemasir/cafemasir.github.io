@@ -1,15 +1,16 @@
-import { categories } from '../../data/menu';
+import type { Category } from '../../types';
 import { useScrollToSection } from '../../hooks';
 import { Icon } from '../ui/Icon';
 
 interface CategoryBarProps {
+  categories: Category[];
   activeId: string;
   query: string;
   onQueryChange: (value: string) => void;
 }
 
 /** نوار چسبان دسته‌ها + کادر جست‌وجو */
-export function CategoryBar({ activeId, query, onQueryChange }: CategoryBarProps) {
+export function CategoryBar({ categories, activeId, query, onQueryChange }: CategoryBarProps) {
   const scrollTo = useScrollToSection();
 
   return (

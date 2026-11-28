@@ -2,16 +2,14 @@ import cakePhoto from '../../pics/cake.webp';
 import lattePhoto from '../../pics/OIP.webp';
 import pastaPhoto from '../../pics/palfredo.webp';
 import { useScrollToSection } from '../../hooks';
-import { useCart } from '../../context/CartContext';
-import { categories } from '../../data/menu';
+import type { PublicMenu } from '../../data/menu';
 import { toPersianDigits } from '../../lib/format';
 import { ItemImage } from '../ui/ItemImage';
 import { Icon } from '../ui/Icon';
 
-export function Hero() {
-  const { products, menuStatus } = useCart();
+export function Hero({ menu, showPhotos }: { menu?: PublicMenu; showPhotos: boolean }) {
   const scrollTo = useScrollToSection();
-  const firstCategory = categories.find(({ id }) => products.some((item) => item.categoryId === id));
+  const firstCategory = menu?.categories[0];
 
   return (
     <section className="hero">
@@ -42,11 +40,11 @@ export function Hero() {
 
           <div className="hero__meta">
             <div className="hero__meta-item">
-              <span className="hero__meta-value">{menuStatus === 'ready' ? toPersianDigits(products.length) : '–'}</span>
+              <span className="hero__meta-value">{menu ? toPersianDigits(menu.products.length) : '–'}</span>
               <span className="hero__meta-label">آیتم در منو</span>
             </div>
             <div className="hero__meta-item">
-              <span className="hero__meta-value">۸</span>
+              <span className="hero__meta-value">{menu ? toPersianDigits(menu.categories.length) : '–'}</span>
               <span className="hero__meta-label">دسته‌بندی</span>
             </div>
             <div className="hero__meta-item">
@@ -59,26 +57,23 @@ export function Hero() {
         <div className="hero__art">
           <div className="hero__art-main">
             <ItemImage
-              src={pastaPhoto}
+              src={showPhotos ? pastaPhoto : ''}
               alt="پاستا آلفردو نمای نزدیک"
               emoji=""
-              loading="eager"
             />
           </div>
           <div className="hero__art-small">
             <ItemImage
-              src={lattePhoto}
+              src={showPhotos ? lattePhoto : ''}
               alt="فنجان لاته با لاته‌آرت روی میز چوبی"
               emoji="☕"
-              loading="eager"
             />
           </div>
           <div className="hero__stamp" aria-hidden="true">
             <ItemImage
-              src={cakePhoto}
+              src={showPhotos ? cakePhoto : ''}
               alt="کیک تازه"
               emoji=""
-              loading="eager"
             />
           </div>
         </div>

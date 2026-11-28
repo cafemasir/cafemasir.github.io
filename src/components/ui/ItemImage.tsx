@@ -6,6 +6,7 @@ interface ItemImageProps {
   emoji: string;
   className?: string;
   loading?: 'lazy' | 'eager';
+  responsive?: boolean;
 }
 
 /**
@@ -18,6 +19,7 @@ export function ItemImage({
   emoji,
   className,
   loading = 'lazy',
+  responsive = false,
 }: ItemImageProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
 
@@ -32,6 +34,8 @@ export function ItemImage({
   return (
     <img
       src={src}
+      srcSet={responsive ? `${src.replace(/\.webp$/, '-384.webp')} 384w, ${src} 640w` : undefined}
+      sizes={responsive ? '(max-width: 600px) calc(100vw - 32px), 460px' : undefined}
       alt={alt}
       className={className}
       loading={loading}

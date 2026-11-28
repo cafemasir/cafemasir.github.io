@@ -525,3 +525,5 @@
   }
 }
 
+
+.contact-grid--info { grid-template-columns: 1fr; }

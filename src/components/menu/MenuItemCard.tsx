@@ -3,12 +3,12 @@ import { ItemImage } from '../ui/ItemImage';
 import { formatPrice } from '../../lib/format';
 
 
-export function MenuItemCard({ item }: { item: MenuItem }) {
+export function MenuItemCard({ item, showPhotos }: { item: MenuItem; showPhotos: boolean }) {
 
   return (
     <article className="card">
       <div className="card__media">
-        <ItemImage src={item.image} alt={item.name} emoji={item.emoji} className="card__img" />
+        <ItemImage src={showPhotos ? item.image : ''} alt={item.name} emoji={item.emoji} className="card__img" responsive />
         {item.badge && (
           <span className={`card__badge${item.badge === 'گیاهی' ? ' card__badge--vegan' : ''}`}>
             {item.badge}

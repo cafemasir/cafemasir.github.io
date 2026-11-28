@@ -5,9 +5,10 @@ import { toPersianDigits } from '../../lib/format';
 interface MenuSectionProps {
   category: Category;
   items: MenuItem[];
+  showPhotos: boolean;
 }
 
-export function MenuSection({ category, items }: MenuSectionProps) {
+export function MenuSection({ category, items, showPhotos }: MenuSectionProps) {
   if (!items.length) return null;
 
   return (
@@ -29,7 +30,7 @@ export function MenuSection({ category, items }: MenuSectionProps) {
 
       <div className="menu-grid">
         {items.map((item) => (
-          <MenuItemCard key={item.id} item={item} />
+          <MenuItemCard key={item.id} item={item} showPhotos={showPhotos} />
         ))}
       </div>
     </section>

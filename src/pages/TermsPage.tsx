@@ -1,9 +1,17 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { termsSections } from '../data/site';
 
 /** ساخت شناسه‌ی لاتین برای لینک‌های فهرست */
 const sectionId = (index: number) => `term-${index + 1}`;
 
 export function TermsPage() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash]);
   return (
     <div className="container">
       <header className="page-head">
@@ -18,7 +26,7 @@ export function TermsPage() {
       <div className="terms">
         <nav className="terms__toc" aria-label="فهرست بخش‌ها">
           {termsSections.map((section, index) => (
-            <a key={section.title} href={`#${sectionId(index)}`}>
+            <a key={section.title} href={`#/terms#${sectionId(index)}`}>
               {section.title}
             </a>
           ))}

@@ -2,6 +2,7 @@ import logo from '../../pics/logo.webp';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
+import { site } from '../../data/site';
 
 const links = [
   { to: '/', label: 'منو' },
@@ -108,8 +109,8 @@ export function Header() {
             </div>
 
             <div className="mobile-menu__foot">
-              <span>هر روز، ۸ صبح تا نیمه‌شب</span>
-              <span>۰۲۱-۸۸۷۷۶۶۵۵</span>
+              <span>{site.hours[0].time}</span>
+              <span>{site.phone}</span>
             </div>
           </div>
         </div>
