@@ -1,3 +1,4 @@
+import { readContent, type SiteContent } from './site';
 import type { Category, MenuItem } from '../types';
 
 const knownCategories: Omit<Category, 'id'>[] = [
@@ -18,10 +19,12 @@ interface ProductRecord {
   price: number;
   category: string;
   photo: string | null;
+  description?: string;
 }
 
 export interface PublicMenu {
   revision: string;
+  content: SiteContent;
   categories: Category[];
   products: MenuItem[];
 }
@@ -46,20 +49,27 @@ export async function loadMenu(signal: AbortSignal): Promise<PublicMenu> {
     throw new Error('Invalid menu');
   }
   const records = data.products as ProductRecord[];
+  const content = readContent(data.content);
   const used = new Set(records.map(({ category }) => category));
   const known = knownCategories.filter(({ title }) => used.delete(title));
-  const categories: Category[] = [
+  const categories = [
     ...known, ...[...used].map(title => ({ title, subtitle: '', emoji: '🍽️' })),
-  ].map((category, index) => ({ ...category, id: 'category-' + index }));
-  const byTitle = new Map(categories.map((category) => [category.title, category]));
+  ].map((category, index) => ({
+    ...category,
+    sourceTitle: category.title,
+    title: content.fields[`categoryTitle:${category.title}`] || category.title,
+    subtitle: content.fields[`categoryText:${category.title}`] ?? category.subtitle,
+    id: 'category-' + index,
+  }));
+  const byTitle = new Map(categories.map((category) => [category.sourceTitle, category]));
 
   const products = records.map((record): MenuItem => {
     const category = byTitle.get(record.category)!;
     return {
-      id: String(record.id), name: record.name, price: record.price, description: '',
+      id: String(record.id), name: record.name, price: record.price, description: typeof record.description === 'string' ? record.description.slice(0, 1000) : '',
       categoryId: category.id, emoji: category.emoji,
       image: record.photo ? `${import.meta.env.BASE_URL}catalog/photos/${record.photo}.webp` : '',
     };
   });
-  return { revision: data.revision, categories, products };
+  return { revision: data.revision, categories, products, content };
 }

@@ -1,11 +1,18 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { termsSections } from '../data/site';
+import { paragraphs, phoneHref } from '../data/site';
+import { useContent } from '../data/catalog';
 
 /** ساخت شناسه‌ی لاتین برای لینک‌های فهرست */
 const sectionId = (index: number) => `term-${index + 1}`;
 
 export function TermsPage() {
+  const { fields } = useContent();
+  const termsSections = paragraphs(fields.termsBody).map(block => {
+    const [title, ...body] = block.split("\n");
+    return { title, body };
+  });
+  const note = fields.termsNote.split("{phone}");
   const { hash } = useLocation();
   useEffect(() => {
     if (!hash) return;
@@ -16,17 +23,16 @@ export function TermsPage() {
     <div className="container">
       <header className="page-head">
         <span className="page-head__eyebrow">قوانین و مقررات</span>
-        <h1 className="page-head__title">چیزهایی که خوب است راجع به قوانین مسیر بدانید...</h1>
+        <h1 className="page-head__title">{fields.termsTitle}</h1>
         <p className="page-head__text">
-          آخرین
-          به‌روزرسانی: آبان ۱۴۰۵
+          {fields.termsUpdated}
         </p>
       </header>
 
       <div className="terms">
         <nav className="terms__toc" aria-label="فهرست بخش‌ها">
           {termsSections.map((section, index) => (
-            <a key={section.title} href={`#/terms#${sectionId(index)}`}>
+            <a key={index} href={`#/terms#${sectionId(index)}`}>
               {section.title}
             </a>
           ))}
@@ -37,21 +43,23 @@ export function TermsPage() {
             <section
               className="terms__section"
               id={sectionId(index)}
-              key={section.title}
+              key={index}
               aria-labelledby={`${sectionId(index)}-title`}
             >
               <h2 className="terms__section-title" id={`${sectionId(index)}-title`}>
                 {section.title}
               </h2>
-              {section.body.map((paragraph) => (
-                <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+              {section.body.map((paragraph, row) => (
+                <p key={row}>{paragraph}</p>
               ))}
             </section>
           ))}
 
           <p className="terms__note">
-            اگر بخشی از این قوانین برایتان روشن نیست، پیش از سفارش با شماره‌ی
-            ۰۹۳۰۲۸۲۸۴۷۵ تماس بگیرید. خوشحال می‌شویم توضیح بدهیم.
+            {note.map((text, index) => <span key={index}>
+              {index > 0 && fields.phone && <a href={phoneHref(fields.phone) || undefined}>{fields.phone}</a>}
+              {text}
+            </span>)}
           </p>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { useContent } from '../../data/catalog';
+import { defaultFields } from '../../data/site';
 import cakePhoto from '../../pics/cake.webp';
 import lattePhoto from '../../pics/OIP.webp';
 import pastaPhoto from '../../pics/palfredo.webp';
@@ -8,6 +10,7 @@ import { ItemImage } from '../ui/ItemImage';
 import { Icon } from '../ui/Icon';
 
 export function Hero({ menu, showPhotos }: { menu?: PublicMenu; showPhotos: boolean }) {
+  const { fields, images } = useContent();
   const scrollTo = useScrollToSection();
   const firstCategory = menu?.categories[0];
 
@@ -17,15 +20,16 @@ export function Hero({ menu, showPhotos }: { menu?: PublicMenu; showPhotos: bool
         <div>
           <span className="hero__eyebrow">
             <Icon name="cup" size={14} strokeWidth={2} />
-          هر مسیر، جایی برای مکث دارد
+            {fields.slogan}
           </span>
 
           <h1 className="hero__title">
-         مسیر را
-            <br />
-          قبل رسیدن<br/> به مقصد <em>زیبا کنیم... </em>
+            {fields.headline.split('\n').map((line, index) => (
+              <span key={index}>{index > 0 && <br />}{line}</span>
+            ))}{' '}<em>{fields.headlineAccent}</em>
           </h1>
 
+          {fields.welcome !== defaultFields.welcome && <p className="page-head__text">{fields.welcome}</p>}
           <div className="hero__actions">
             <button
               type="button"
@@ -48,7 +52,7 @@ export function Hero({ menu, showPhotos }: { menu?: PublicMenu; showPhotos: bool
               <span className="hero__meta-label">دسته‌بندی</span>
             </div>
             <div className="hero__meta-item">
-              <span className="hero__meta-value">۱۵-۲۵</span>
+              <span className="hero__meta-value">{fields.prep}</span>
               <span className="hero__meta-label">دقیقه میانگین آماده‌سازی</span>
             </div>
           </div>
@@ -57,22 +61,22 @@ export function Hero({ menu, showPhotos }: { menu?: PublicMenu; showPhotos: bool
         <div className="hero__art">
           <div className="hero__art-main">
             <ItemImage
-              src={showPhotos ? pastaPhoto : ''}
-              alt="پاستا آلفردو نمای نزدیک"
+              src={showPhotos ? (images.heroMain || pastaPhoto) : ''}
+              alt={fields.heroMainAlt}
               emoji=""
             />
           </div>
           <div className="hero__art-small">
             <ItemImage
-              src={showPhotos ? lattePhoto : ''}
-              alt="فنجان لاته با لاته‌آرت روی میز چوبی"
+              src={showPhotos ? (images.heroSmall || lattePhoto) : ''}
+              alt={fields.heroSmallAlt}
               emoji="☕"
             />
           </div>
           <div className="hero__stamp" aria-hidden="true">
             <ItemImage
-              src={showPhotos ? cakePhoto : ''}
-              alt="کیک تازه"
+              src={showPhotos ? (images.heroStamp || cakePhoto) : ''}
+              alt={fields.heroStampAlt}
               emoji=""
             />
           </div>

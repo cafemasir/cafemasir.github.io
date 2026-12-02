@@ -4,7 +4,8 @@ import { Hero } from '../components/menu/Hero';
 import { CategoryBar } from '../components/menu/CategoryBar';
 import { MenuSection } from '../components/menu/MenuSection';
 import { MenuItemCard } from '../components/menu/MenuItemCard';
-import { loadMenu, type PublicMenu } from '../data/menu';
+import type { PublicMenu } from '../data/menu';
+import { useCatalog, useContent } from '../data/catalog';
 import { useScrollSpy } from '../hooks';
 
 function Menu({ menu, failed, showPhotos }: {
@@ -13,6 +14,7 @@ function Menu({ menu, failed, showPhotos }: {
   showPhotos: boolean;
 }) {
   const [query, setQuery] = useState('');
+  const { fields } = useContent();
 
   const ids = useMemo(() => menu?.categories.map(({ id }) => id) ?? [], [menu]);
   const activeId = useScrollSpy(ids);
@@ -42,6 +44,8 @@ function Menu({ menu, failed, showPhotos }: {
       />}
 
       <div className="container">
+        {fields.menuTitle && <h2 className="menu-section__title">{fields.menuTitle}</h2>}
+        {fields.menuDescription && <p className="menu-section__subtitle">{fields.menuDescription}</p>}
         {!menu ? (
           <p role="status">{failed ? 'منو در دسترس نیست؛ دوباره تلاش می‌کنیم.' : 'در حال دریافت منو…'}</p>
         ) : menu.products.length === 0 ? (
@@ -98,42 +102,8 @@ function Menu({ menu, failed, showPhotos }: {
 }
 
 export function HomePage() {
-  const [menu, setMenu] = useState<PublicMenu>();
-  const [error, setError] = useState(false);
+  const { menu, failed } = useCatalog();
   const [photoRevision, setPhotoRevision] = useState<string>();
-
-  useEffect(() => {
-    let disposed = false;
-    let request: AbortController | undefined;
-    async function refresh() {
-      if (request || document.hidden) return;
-      const active = new AbortController();
-      request = active;
-      const timeout = window.setTimeout(() => active.abort(), 10_000);
-      try {
-        const next = await loadMenu(active.signal);
-        if (!disposed) {
-          setMenu(current => current?.revision === next.revision ? current : next);
-          setError(false);
-        }
-      } catch {
-        if (!disposed) setError(true);
-      } finally {
-        window.clearTimeout(timeout);
-        request = undefined;
-      }
-    }
-
-    void refresh();
-    const timer = window.setInterval(refresh, 30_000);
-    document.addEventListener('visibilitychange', refresh);
-    return () => {
-      disposed = true;
-      request?.abort();
-      window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, []);
 
   const revision = menu?.revision;
   useEffect(() => {
@@ -148,5 +118,5 @@ export function HomePage() {
     };
   }, [revision]);
 
-  return <Menu menu={menu} failed={error} showPhotos={!!revision && photoRevision === revision} />;
+  return <Menu menu={menu} failed={failed} showPhotos={!!revision && photoRevision === revision} />;
 }

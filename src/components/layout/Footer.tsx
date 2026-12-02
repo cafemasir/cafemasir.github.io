@@ -1,8 +1,10 @@
 import logo from '../../pics/logo.webp';
 import { Link } from 'react-router-dom';
-import { site } from '../../data/site';
+import { phoneHref, splitRows } from '../../data/site';
+import { useContent } from '../../data/catalog';
 
 export function Footer() {
+  const { fields, images } = useContent();
   return (
     <footer className="footer">
       <div className="container">
@@ -10,14 +12,14 @@ export function Footer() {
           <div className="footer__brand">
             <div className="brand">
               <span className="brand__mark">
-                <img src={logo} alt="logo"/>
+                <img src={images.logo || logo} alt=""/>
               </span>
               <span className="brand__text">
-                <span className="brand__name">{site.name}</span>
-                <span className="brand__latin">{site.latin}</span>
+                <span className="brand__name">{fields.name}</span>
+                <span className="brand__latin">{fields.latin}</span>
               </span>
             </div>
-            <p className="footer__about">{site.intro}</p>
+            <p className="footer__about">{fields.footerAbout}</p>
           </div>
 
           <div>
@@ -33,13 +35,13 @@ export function Footer() {
           <div>
             <h3 className="footer__title">تماس</h3>
             <div className="footer__list">
-              <a href={site.phoneHref} dir="ltr" style={{ textAlign: 'start' }}>
-                {site.phone}
+              <a href={phoneHref(fields.phone) || undefined} dir="ltr" style={{ textAlign: 'start' }}>
+                {fields.phone}
               </a>
-              <span>{site.address}</span>
-              {site.hours.map((row) => (
-                <span key={row.days}>
-                  {row.days} — {row.time}
+              <span>{fields.address}</span>
+              {splitRows(fields.hours, 3).map(([days, start, end], index) => (
+                <span key={index}>
+                  {days} — {start} تا {end}
                 </span>
               ))}
             </div>
@@ -47,7 +49,7 @@ export function Footer() {
         </div>
 
         <div className="footer__bottom">
-          <span>© ۱۴۰۵ تمامی حقوق برای کافه مسیر محفوظ است.</span>
+          <span>{fields.footerCopyright}</span>
         </div>
       </div>
     </footer>

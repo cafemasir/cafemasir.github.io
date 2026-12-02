@@ -52,3 +52,9 @@ To roll back a design deployment, revert its design commit on the publishing
 branch while preserving the current catalog. To stop public access, use the
 repository's GitHub Pages settings. The CafePOS opt-in file controls catalog
 updates independently.
+
+## Public content catalog
+
+The website reads its business text and images from the same revision of `catalog/menu.json` as its menu items. Schema 1 catalogs can optionally include `content.fields`, `content.images` and per-product `description`. Older catalogs use the bundled Café Masir defaults. The React app renders text without HTML and allows HTTPS map and social links. Image references are content hashes for same-origin WebP files.
+
+Deploy the matching static build once. Subsequent content edits from CafePOS need no rebuild. Keep the existing live catalog and images when overlaying a new site build.

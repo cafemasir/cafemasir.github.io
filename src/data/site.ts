@@ -1,100 +1,52 @@
-/** اطلاعات ثابت کافه — یک‌جا، تا هر جای سایت از همین بخواند */
+import defaults from './default-content.json';
 
-export const site = {
-  name: 'کافه مسیر',
-  latin: 'Masir CAFÉ',
-  tagline: 'اینجا هستیم که آرامش مسیر رو باهم بسازیم',
-  intro:
-    `از شهریور ۱۴۰۵ کافه سبز مسیر با گرمای توجه شما فعالیت خودش رو شروع کرده.
-    به امید اینکه بتونیم فضای گرم و راحتی در میان شلوغی‌ها و هیاهو براتون ایجاد کنیم...💚`,
-  phone: '۰۹۳۰۲۸۲۸۴۷۵',
-  phoneHref: 'tel:+989302828475',
-  address: 'تهران، تئاتر شهر، خیابان رازی، خیابان شهریار، نبش هانری کوربن، پلاک ۱۶',
-  hours: [
-    { days: 'همه روزه به‌غیر از شنبه‌ها', time: '۱۳:۰۰ تا ۲۳:۰۰' },
-  ],
-  socials: [
-    { label: 'اینستاگرام', handle: '@cafe.masiir', href: 'https://instagram.com/cafe.masiir' },
-  ],
-  delivery: {
-    note: 'ارسال سفارش در محدوده‌ی ۵ کیلومتری',
-    fee: 25000,
-    freeOver: 500000,
-  },
-};
+export type Fields = Record<string, string>;
+export type SiteContent = { fields: Fields; images: Record<string, string> };
+export const defaultFields: Fields = defaults;
+const slots = new Set(['logo', 'heroMain', 'heroSmall', 'heroStamp', 'about']);
+const digits = '۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩';
 
-export const aboutParagraphs = [
-  'کافه مسیر از یه ایده‌ی خیلی ساده پیش اومد...',
-  'خیلی از ماها درگیر زندگی‌ روزمره‌مون هستیم و به دنبال اهداف خودمون شتابان در حرکتیم. غافل از اینکه هیچوقت از مسیر رسیدن به اون هدف لذت نبردیم. این‌طوری خیلی‌وقت‌ها از مقصد هم نمیشه به اندازه کافی لذت برد...',
-  'این شد که خواستیم گوشه‌ای از این شهر پرهیاهو بیایم و قدری در مسیر جاده‌ی پر پیچ و خم زندگی، استراحت کوچکی در مسیر زندگی‌تون بشیم...💚',
-];
-
-export const aboutValues = [
-  {
-    emoji: '☕',
-    title: 'قهوه',
-    text: 'اینجا ما برای قهوه کم نمیذاریم. چه از لحاظ کمیت آیتم‌هامون چه کیفیت‌شون...',
-  },
-  {
-    emoji: '🍰',
-    title: 'کیک روز',
-    text: 'سعی بر این داریم همیشه کیک‌های تازه خونگی برای شما آماده داشته باشیم.',
-  },
-  {
-    emoji: '🌿',
-    title: 'آرامش',
-    text: 'همیشه برای آرامش لحظه‌ی شما اینجا دمنوش‌های مخصوص‌مون رو داریم.',
-  },
-];
-
-export interface TermsSection {
-  title: string;
-  body: string[];
+export function safeHttps(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : '';
+  } catch {
+    return '';
+  }
 }
 
-export const termsSections: TermsSection[] = [
-  {
-    title: '۱. پذیرش قوانین',
-    body: [
-      'با ثبت سفارش در کافه مسیر، شما این قوانین را می‌پذیرید. این قوانین ممکن است بدون اطلاع قبلی به‌روزرسانی شود؛ نسخه‌ی معتبر همیشه همین صفحه است.',
-    ],
-  },
-  {
-    title: '۲. ثبت و تأیید سفارش',
-    body: [
-      'سفارش شما پس از ثبت، «درخواست» محسوب می‌شود.',
-      'در ساعات شلوغی ممکن است آماده‌سازی سفارش تا ۲۵ نهیتا ۳۰ دقیقه طول بکشد.',
-    ],
-  },
-  {
-    title: '۳. قیمت‌ها و پرداخت',
-    body: [
-      'پرداخت در محل (نقدی یا کارت) هنگام خروج یا تحویل انجام می‌شود.',
-    ],
-  },
-  {
-    title: '۴. لغو و بازگشت',
-    body: [
-      'تا پیش از شروع آماده‌سازی، لغو سفارش بدون هزینه امکان‌پذیر است. پس از شروع آماده‌سازی، لغو سفارش‌های غذایی مقدور نیست.',
-      'اگر سفارش با توضیحات شما مطابقت نداشت یا کیفیت آن مورد رضایت نبود، ممنون میشیم تا ۱۰ دقیقه پس از تحویل به ما اطلاع بدید؛ سفارش اصلاح یا مبلغ بازگردانده می‌شود.',
-    ],
-  },
-  {
-    title: '۵. حساسیت‌های غذایی',
-    body: [
-      'منو شامل لبنیات، و ادویه‌جات مثل پودر سیر، جوز هندی و ... هست. در صورت حساسیت غذایی، پیش از سفارش حتما به ما اطلاع بدید.',
-    ],
-  },
-  {
-    title: '۶. حریم خصوصی',
-    body: [
-      'این وب‌سایت برای نمایش منو است و فرم سفارش، پرداخت یا ثبت اطلاعات تماس ندارد.',
-    ],
-  },
-  {
-    title: '۷. استفاده از تصاویر',
-    body: [
-      'تصاویر این سایت جنبه‌ی نمایشی دارند و ممکن است با سرو نهایی تفاوت جزئی داشته باشند.',
-    ],
-  },
-];
+export function phoneHref(value: string) {
+  const cleaned = value.replace(/[۰-۹٠-٩]/g, digit => String(digits.indexOf(digit) % 10)).replace(/[ ()-]/g, '');
+  return /^\+?\d{3,20}$/.test(cleaned) ? `tel:${cleaned}` : '';
+}
+
+export function emailHref(value: string) {
+  return /^[\w.+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value) ? `mailto:${value}` : '';
+}
+
+export const splitRows = (value: string, count: number) => value.split('\n').map(line =>
+  line.split('|').map(cell => cell.trim())).filter(cells => cells.length === count && cells.every(Boolean));
+
+export const paragraphs = (value: string) => value.split(/\n\s*\n/).map(line => line.trim()).filter(Boolean);
+
+export function readContent(value: unknown): SiteContent {
+  const result: SiteContent = { fields: { ...defaultFields }, images: {} };
+  if (!value || typeof value !== 'object') return result;
+  const { fields, images } = value as { fields?: unknown; images?: unknown };
+  if (fields && typeof fields === 'object' && !Array.isArray(fields)) {
+    for (const [key, text] of Object.entries(fields).slice(0, 200)) {
+      if ((Object.prototype.hasOwnProperty.call(defaults, key) || /^category(?:Title|Text):.{1,100}$/.test(key))
+          && typeof text === 'string' && text.length <= 12000) {
+        result.fields[key] = text;
+      }
+    }
+  }
+  if (images && typeof images === 'object' && !Array.isArray(images)) {
+    for (const [slot, digest] of Object.entries(images)) {
+      if (slots.has(slot) && typeof digest === 'string' && /^[a-f0-9]{64}$/.test(digest)) {
+        result.images[slot] = `${import.meta.env.BASE_URL}catalog/photos/${digest}.webp`;
+      }
+    }
+  }
+  return result;
+}

@@ -139,3 +139,10 @@ h4 {
   }
 }
 
+
+.hero__title, .page-head__title, .footer__about, .footer__list, .card__desc, .menu-section__title {
+  overflow-wrap: anywhere;
+}
+.footer__about, .card__desc, .page-head__text, .menu-section__subtitle {
+  white-space: pre-line;
+}

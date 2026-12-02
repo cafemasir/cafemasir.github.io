@@ -2,7 +2,8 @@ import logo from '../../pics/logo.webp';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Icon } from '../ui/Icon';
-import { site } from '../../data/site';
+import { splitRows } from '../../data/site';
+import { useContent } from '../../data/catalog';
 
 const links = [
   { to: '/', label: 'منو' },
@@ -12,6 +13,7 @@ const links = [
 ];
 
 export function Header() {
+  const { fields, images } = useContent();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
@@ -42,13 +44,13 @@ export function Header() {
   return (
     <header className={`header${scrolled ? ' header--scrolled' : ''}`}>
       <div className="container header__inner">
-        <Link to="/" className="brand" aria-label={`${'کافه مسیر'} — صفحه‌ی اصلی`}>
+        <Link to="/" className="brand" aria-label={`${fields.name} — صفحه‌ی اصلی`}>
           <span className="brand__mark">
-            <img src={logo} alt="logo"/>
+            <img src={images.logo || logo} alt=""/>
           </span>
           <span className="brand__text">
-            <span className="brand__name">کافه مسیر</span>
-            <span className="brand__latin">Masir CAFÉ</span>
+            <span className="brand__name">{fields.name}</span>
+            <span className="brand__latin">{fields.latin}</span>
           </span>
         </Link>
 
@@ -86,11 +88,11 @@ export function Header() {
           <div className="mobile-menu__panel">
             <div className="brand">
               <span className="brand__mark">
-                <Icon name="cup" size={20} strokeWidth={1.8} />
+                <img src={images.logo || logo} alt="" />
               </span>
               <span className="brand__text">
-                <span className="brand__name">کافه مسیر</span>
-                <span className="brand__latin">Masir CAFÉ</span>
+                <span className="brand__name">{fields.name}</span>
+                <span className="brand__latin">{fields.latin}</span>
               </span>
             </div>
 
@@ -109,8 +111,8 @@ export function Header() {
             </div>
 
             <div className="mobile-menu__foot">
-              <span>{site.hours[0].time}</span>
-              <span>{site.phone}</span>
+              <span>{splitRows(fields.hours, 3)[0]?.slice(1).join(' تا ')}</span>
+              <span>{fields.phone}</span>
             </div>
           </div>
         </div>
