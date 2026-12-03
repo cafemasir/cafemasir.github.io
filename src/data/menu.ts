@@ -1,23 +1,36 @@
-import { readContent, type SiteContent } from './site';
+import { defaultFields, readContent, type SiteContent } from './site';
 import type { Category, MenuItem } from '../types';
 
-const knownCategories: Omit<Category, 'id'>[] = [
-  { title: 'قهوه گرم', subtitle: 'اسپرسو و آیتم‌های دارای شیر', emoji: '☕' },
-  { title: 'قهوه سرد', subtitle: 'اسپرسو و آیتم‌های دارای شیر', emoji: '🧊' },
-  { title: 'نوشیدنی گرم', subtitle: 'برای روزهای سرد', emoji: '☕' },
-  { title: 'نوشیدنی سرد', subtitle: 'برای روزهای گرم', emoji: '🍹' },
-  { title: 'چای و دمنوش', subtitle: 'آرام و کم‌کافئین', emoji: '🍵' },
-  { title: 'کیک و دسر', subtitle: 'شیرینی روز', emoji: '🍰' },
-  { title: 'غذا', subtitle: 'آیتم‌های غذایی', emoji: '🥪' },
-  { title: 'سیب‌زمینی', subtitle: 'پیش‌غذا', emoji: '🍟' },
-  { title: 'سایر', subtitle: '', emoji: '🍽️' },
-];
+// Keep the familiar artwork for names in older Café Masir catalogs.
+const categoryIcons: Record<string, string> = {
+  'قهوه گرم': '☕', 'قهوه سرد': '🧊', 'نوشیدنی گرم': '☕', 'نوشیدنی سرد': '🍹',
+  'چای و دمنوش': '🍵', 'کیک و دسر': '🍰', 'غذا': '🥪', 'سیب‌زمینی': '🍟',
+};
+const emoji = (title: string) => Object.prototype.hasOwnProperty.call(categoryIcons, title)
+  ? categoryIcons[title] : '🍽️';
+
+interface CategoryRecord {
+  id: number;
+  name: string;
+  description: string;
+  active: boolean;
+  position: number;
+}
+
+function isCategory(value: unknown): value is CategoryRecord {
+  if (!value || typeof value !== 'object') return false;
+  const { id, name, description, active, position } = value as CategoryRecord;
+  return Number.isSafeInteger(id) && id > 0 && typeof name === 'string' && !!name.trim() &&
+    typeof description === 'string' && typeof active === 'boolean' &&
+    Number.isSafeInteger(position) && position >= 0;
+}
 
 interface ProductRecord {
   id: number;
   name: string;
   price: number;
   category: string;
+  categoryId?: number;
   photo: string | null;
   description?: string;
 }
@@ -50,26 +63,45 @@ export async function loadMenu(signal: AbortSignal): Promise<PublicMenu> {
   }
   const records = data.products as ProductRecord[];
   const content = readContent(data.content);
-  const used = new Set(records.map(({ category }) => category));
-  const known = knownCategories.filter(({ title }) => used.delete(title));
-  const categories = [
-    ...known, ...[...used].map(title => ({ title, subtitle: '', emoji: '🍽️' })),
-  ].map((category, index) => ({
-    ...category,
-    sourceTitle: category.title,
-    title: content.fields[`categoryTitle:${category.title}`] || category.title,
-    subtitle: content.fields[`categoryText:${category.title}`] ?? category.subtitle,
-    id: 'category-' + index,
-  }));
-  const byTitle = new Map(categories.map((category) => [category.sourceTitle, category]));
+  let categories: Category[];
+  let byProduct: (record: ProductRecord) => Category | undefined;
+  if (data.categories !== undefined) {
+    if (!Array.isArray(data.categories) || !data.categories.every(isCategory) ||
+        new Set(data.categories.map((row: CategoryRecord) => row.id)).size !== data.categories.length ||
+        records.some(record => !Number.isSafeInteger(record.categoryId))) {
+      throw new Error('Invalid menu categories');
+    }
+    const source = data.categories as CategoryRecord[];
+    const knownIds = new Set(source.map(row => row.id));
+    if (records.some(record => !knownIds.has(record.categoryId!))) throw new Error('Unknown product category');
+    const used = new Set(records.map(record => record.categoryId));
+    categories = source.filter(row => row.active && used.has(row.id))
+      .sort((a, b) => a.position - b.position || a.id - b.id)
+      .map(row => ({ id: 'category-' + row.id, title: row.name, subtitle: row.description, emoji: emoji(row.name) }));
+    const byId = new Map(categories.map(category => [category.id, category]));
+    byProduct = record => byId.get('category-' + record.categoryId);
+  } else {
+    const used = new Set(records.map(record => record.category));
+    const known = Object.keys(defaultFields).filter(key => key.startsWith('categoryTitle:'))
+      .map(key => key.slice('categoryTitle:'.length)).filter(name => used.delete(name));
+    const byTitle = new Map([...known, ...used].map((title, index) => [title, {
+      id: 'category-' + index,
+      title: content.fields[`categoryTitle:${title}`] || title,
+      subtitle: content.fields[`categoryText:${title}`] ?? '',
+      emoji: emoji(title),
+    }]));
+    categories = [...byTitle.values()];
+    byProduct = record => byTitle.get(record.category);
+  }
 
-  const products = records.map((record): MenuItem => {
-    const category = byTitle.get(record.category)!;
-    return {
+  const products = records.flatMap((record): MenuItem[] => {
+    const category = byProduct(record);
+    if (!category) return [];
+    return [{
       id: String(record.id), name: record.name, price: record.price, description: typeof record.description === 'string' ? record.description.slice(0, 1000) : '',
       categoryId: category.id, emoji: category.emoji,
       image: record.photo ? `${import.meta.env.BASE_URL}catalog/photos/${record.photo}.webp` : '',
-    };
+    }];
   });
   return { revision: data.revision, categories, products, content };
 }
