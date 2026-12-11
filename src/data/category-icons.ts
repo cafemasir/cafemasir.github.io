@@ -41,3 +41,9 @@ export function categoryEmoji(title: string, originalTitle = title): string {
   }
   return '🍽️';
 }
+
+export function categoryIconImage(title: string): string | undefined {
+  return categoryKey(title) === categoryKey('نوشیدنی گرم')
+    ? `${import.meta.env.BASE_URL}icons/persian-tea-glass.svg`
+    : undefined;
+}

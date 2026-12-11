@@ -1,3 +1,4 @@
+import { CategoryIcon } from "./CategoryIcon";
 import type { Category, MenuItem } from '../../types';
 import { MenuItemCard } from './MenuItemCard';
 import { toPersianDigits } from '../../lib/format';
@@ -17,7 +18,7 @@ export function MenuSection({ category, items, showPhotos }: MenuSectionProps) {
         <div>
           <h2 className="menu-section__title" id={`${category.id}-title`}>
             <span className="menu-section__emoji" aria-hidden="true">
-              {category.emoji}
+              <CategoryIcon category={category} />
             </span>
             {category.title}
           </h2>

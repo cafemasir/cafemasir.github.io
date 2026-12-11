@@ -1,3 +1,4 @@
+import { CategoryIcon } from "./CategoryIcon";
 import type { Category } from '../../types';
 import { useScrollToSection } from '../../hooks';
 import { Icon } from '../ui/Icon';
@@ -26,7 +27,7 @@ export function CategoryBar({ categories, activeId, query, onQueryChange }: Cate
               className={`chip${activeId === category.id ? ' chip--active' : ''}`}
               onClick={() => scrollTo(category.id)}
             >
-              <span aria-hidden="true">{category.emoji}</span>
+              <span aria-hidden="true"><CategoryIcon category={category} /></span>
               {category.title}
             </button>
           ))}
