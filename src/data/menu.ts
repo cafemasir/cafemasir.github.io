@@ -1,13 +1,6 @@
+import { categoryEmoji } from './category-icons';
 import { defaultFields, readContent, type SiteContent } from './site';
 import type { Category, MenuItem } from '../types';
-
-// Keep the familiar artwork for names in older Café Masir catalogs.
-const categoryIcons: Record<string, string> = {
-  'قهوه گرم': '☕', 'قهوه سرد': '🧊', 'نوشیدنی گرم': '☕', 'نوشیدنی سرد': '🍹',
-  'چای و دمنوش': '🍵', 'کیک و دسر': '🍰', 'غذا': '🥪', 'سیب‌زمینی': '🍟',
-};
-const emoji = (title: string) => Object.prototype.hasOwnProperty.call(categoryIcons, title)
-  ? categoryIcons[title] : '🍽️';
 
 interface CategoryRecord {
   id: number;
@@ -77,7 +70,7 @@ export async function loadMenu(signal: AbortSignal): Promise<PublicMenu> {
     const used = new Set(records.map(record => record.categoryId));
     categories = source.filter(row => row.active && used.has(row.id))
       .sort((a, b) => a.position - b.position || a.id - b.id)
-      .map(row => ({ id: 'category-' + row.id, title: row.name, subtitle: row.description, emoji: emoji(row.name) }));
+      .map(row => ({ id: 'category-' + row.id, title: row.name, subtitle: row.description, emoji: categoryEmoji(row.name) }));
     const byId = new Map(categories.map(category => [category.id, category]));
     byProduct = record => byId.get('category-' + record.categoryId);
   } else {
@@ -88,7 +81,7 @@ export async function loadMenu(signal: AbortSignal): Promise<PublicMenu> {
       id: 'category-' + index,
       title: content.fields[`categoryTitle:${title}`] || title,
       subtitle: content.fields[`categoryText:${title}`] ?? '',
-      emoji: emoji(title),
+      emoji: categoryEmoji(content.fields[`categoryTitle:${title}`] || title, title),
     }]));
     categories = [...byTitle.values()];
     byProduct = record => byTitle.get(record.category);
