@@ -380,6 +380,10 @@
     box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 
+.card--text-only {
+  align-self: start;
+}
+
 .card:hover {
   transform: translateY(-3px);
   box-shadow: var(--shadow-2);
@@ -427,6 +431,11 @@
   color: var(--brand-ink);
   backdrop-filter: blur(4px);
   box-shadow: var(--shadow-1);
+}
+
+.card__body > .card__badge {
+  position: static;
+  align-self: flex-start;
 }
 
 .card__badge--vegan {

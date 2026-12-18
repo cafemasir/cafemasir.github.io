@@ -7,6 +7,7 @@ interface ItemImageProps {
   className?: string;
   loading?: 'lazy' | 'eager';
   responsive?: boolean;
+  onError?: () => void;
 }
 
 /**
@@ -20,8 +21,12 @@ export function ItemImage({
   className,
   loading = 'lazy',
   responsive = false,
+  onError,
 }: ItemImageProps) {
   const [failedSrc, setFailedSrc] = useState<string>();
+  const [failedThumbnailSrc, setFailedThumbnailSrc] = useState<string>();
+  const thumbnail = responsive && failedThumbnailSrc !== src ? src.replace(/\.webp$/, '-384.webp') : src;
+  const hasThumbnail = thumbnail !== src;
 
   if (!src || failedSrc === src) {
     return (
@@ -34,13 +39,20 @@ export function ItemImage({
   return (
     <img
       src={src}
-      srcSet={responsive ? `${src.replace(/\.webp$/, '-384.webp')} 384w, ${src} 640w` : undefined}
-      sizes={responsive ? '(max-width: 600px) calc(100vw - 32px), 460px' : undefined}
+      srcSet={hasThumbnail ? `${thumbnail} 384w, ${src} 640w` : undefined}
+      sizes={hasThumbnail ? '(max-width: 600px) calc(100vw - 32px), 460px' : undefined}
       alt={alt}
       className={className}
       loading={loading}
       decoding="async"
-      onError={() => setFailedSrc(src)}
+      onError={({ currentTarget }) => {
+        if (hasThumbnail && currentTarget.currentSrc === new URL(thumbnail, document.baseURI).href) {
+          setFailedThumbnailSrc(src);
+          return;
+        }
+        setFailedSrc(src);
+        onError?.();
+      }}
     />
   );
 }

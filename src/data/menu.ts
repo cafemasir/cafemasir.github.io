@@ -24,7 +24,8 @@ interface ProductRecord {
   price: number;
   category: string;
   categoryId?: number;
-  photo: string | null;
+  active?: boolean;
+  photo?: unknown;
   description?: string;
 }
 
@@ -37,10 +38,10 @@ export interface PublicMenu {
 
 function isProduct(item: unknown): item is ProductRecord {
   if (!item || typeof item !== 'object') return false;
-  const { id, name, price, category, photo } = item as ProductRecord;
+  const { id, name, price, category, active } = item as ProductRecord;
   return Number.isSafeInteger(id) && id > 0 && typeof name === 'string' && !!name.trim() &&
     Number.isSafeInteger(price) && price >= 0 && typeof category === 'string' && !!category.trim() &&
-    (photo === null || (typeof photo === 'string' && /^[a-f0-9]{64}$/.test(photo)));
+    (active === undefined || typeof active === 'boolean');
 }
 
 export async function loadMenu(signal: AbortSignal): Promise<PublicMenu> {
@@ -54,7 +55,7 @@ export async function loadMenu(signal: AbortSignal): Promise<PublicMenu> {
       new Set(data.products.map((item: ProductRecord) => item.id)).size !== data.products.length) {
     throw new Error('Invalid menu');
   }
-  const records = data.products as ProductRecord[];
+  const records = (data.products as ProductRecord[]).filter(record => record.active !== false);
   const content = readContent(data.content);
   let categories: Category[];
   let byProduct: (record: ProductRecord) => Category | undefined;
@@ -90,10 +91,11 @@ export async function loadMenu(signal: AbortSignal): Promise<PublicMenu> {
   const products = records.flatMap((record): MenuItem[] => {
     const category = byProduct(record);
     if (!category) return [];
+    const photo = typeof record.photo === 'string' && /^[a-f0-9]{64}$/.test(record.photo) ? record.photo : '';
     return [{
       id: String(record.id), name: record.name, price: record.price, description: typeof record.description === 'string' ? record.description.slice(0, 1000) : '',
       categoryId: category.id, emoji: category.emoji,
-      image: record.photo ? `${import.meta.env.BASE_URL}catalog/photos/${record.photo}.webp` : '',
+      image: photo ? `${import.meta.env.BASE_URL}catalog/photos/${photo}.webp` : '',
     }];
   });
   return { revision: data.revision, categories, products, content };

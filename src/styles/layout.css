@@ -245,23 +245,25 @@
 }
 
 .footer__brand .brand__name {
+  font-size: 13.5px;
   color: #fff;
 }
 
 .footer__brand .brand__latin {
+  font-size: 9px;
   color: #a99a8b;
 }
 
 .footer__about {
   margin-top: var(--sp-4);
-  font-size: 14px;
+  font-size: 11.5px;
   color: #b7a898;
   max-width: 34ch;
   line-height: 1.9;
 }
 
 .footer__title {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #fff;
@@ -272,7 +274,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  font-size: 14px;
+  font-size: 11.5px;
   color: #b7a898;
 }
 
@@ -287,7 +289,7 @@
   display: flex;
   justify-content: space-between;
   gap: var(--sp-4);
-  font-size: 12.5px;
+  font-size: 11px;
   color: #8e8073;
   flex-wrap: wrap;
 }
